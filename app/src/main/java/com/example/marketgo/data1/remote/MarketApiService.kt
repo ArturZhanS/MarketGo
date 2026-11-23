@@ -1,4 +1,4 @@
-package com.example.marketgo.data.remote
+package com.example.marketgo.data1.remote
 
 import retrofit2.http.GET
 import retrofit2.http.Query

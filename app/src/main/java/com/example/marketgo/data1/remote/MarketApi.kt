@@ -1,4 +1,4 @@
-package com.example.marketgo.data.remote
+package com.example.marketgo.data1.remote
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json

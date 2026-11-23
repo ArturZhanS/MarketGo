@@ -1,4 +1,4 @@
-package com.example.marketgo.data.remote
+package com.example.marketgo.data1.remote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
