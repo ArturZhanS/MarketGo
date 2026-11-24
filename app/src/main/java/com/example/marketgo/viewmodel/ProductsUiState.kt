@@ -1,3 +1,5 @@
+package com.example.marketgo.viewmodel
+
 import com.example.marketgo.model.Product
 
 sealed interface ProductsUiState {
