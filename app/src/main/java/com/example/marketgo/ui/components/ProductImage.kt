@@ -39,7 +39,10 @@ fun ProductImage(
         contentAlignment = Alignment.Center
     ) {
         if (imageUrl == null || failed) {
-            Text(text = emoji, fontSize = emojiSize)
+            Text(
+                text = emoji,
+                fontSize = emojiSize
+            )
         } else {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)

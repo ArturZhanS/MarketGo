@@ -143,8 +143,14 @@ fun CheckoutContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Items", style = MaterialTheme.typography.bodyLarge)
-                    Text("$totalCount", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = "Items",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = "$totalCount",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
