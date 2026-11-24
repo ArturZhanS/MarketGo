@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marketgo.ui.components.ProfileMenuItem
+import com.example.marketgo.ui.components.SettingSwitchItem
 import com.example.marketgo.ui.theme.MarketGoTheme
 import com.example.marketgo.viewmodel.MarketViewModel
 
@@ -34,9 +36,12 @@ fun ProfileScreen(
     onHistoryClick: () -> Unit
 ) {
     val orders by viewModel.orders.collectAsState()
+    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
 
     ProfileScreenContent(
         ordersCount = orders.size,
+        isDarkTheme = isDarkTheme,
+        onDarkThemeChange = viewModel::setDarkTheme,
         onHistoryClick = onHistoryClick
     )
 }
@@ -44,6 +49,8 @@ fun ProfileScreen(
 @Composable
 fun ProfileScreenContent(
     ordersCount: Int,
+    isDarkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
     onHistoryClick: () -> Unit
 ) {
     Column(
@@ -80,7 +87,7 @@ fun ProfileScreenContent(
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Iles Artur",
+                text = "Market Go customer",
                 style = MaterialTheme.typography.titleLarge
             )
         }
@@ -93,6 +100,16 @@ fun ProfileScreenContent(
             subtitle = if (ordersCount == 1) "1 purchase" else "$ordersCount purchases",
             onClick = onHistoryClick
         )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        SettingSwitchItem(
+            icon = Icons.Filled.DarkMode,
+            title = "Dark theme",
+            subtitle = "Remembered after you close the app",
+            checked = isDarkTheme,
+            onCheckedChange = onDarkThemeChange
+        )
     }
 }
 
@@ -103,6 +120,11 @@ fun ProfileScreenContent(
 @Composable
 fun ProfileScreenPreview() {
     MarketGoTheme {
-        ProfileScreenContent(ordersCount = 2, onHistoryClick = {})
+        ProfileScreenContent(
+            ordersCount = 2,
+            isDarkTheme = true,
+            onDarkThemeChange = {},
+            onHistoryClick = {}
+        )
     }
 }

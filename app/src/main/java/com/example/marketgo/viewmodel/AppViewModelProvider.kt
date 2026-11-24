@@ -11,7 +11,8 @@ object AppViewModelProvider {
         initializer {
             MarketViewModel(
                 productsRepository = marketApplication().container.productsRepository,
-                basketRepository = marketApplication().container.basketRepository
+                basketRepository = marketApplication().container.basketRepository,
+                userPreferencesRepository = marketApplication().container.userPreferencesRepository
             )
         }
     }

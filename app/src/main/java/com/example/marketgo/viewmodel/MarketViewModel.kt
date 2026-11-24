@@ -22,10 +22,12 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
+import com.example.marketgo.data1.remote.repository.UserPreferencesRepository
 
 class MarketViewModel(
     private val productsRepository: ProductsRepository,
-    private val basketRepository: BasketRepository
+    private val basketRepository: BasketRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _productsUiState = MutableStateFlow<ProductsUiState>(ProductsUiState.Loading)
@@ -130,5 +132,12 @@ class MarketViewModel(
             _orders.update { it + order }
             basketRepository.clearBasket()
         }
+    }
+
+    val isDarkTheme: StateFlow<Boolean> = userPreferencesRepository.isDarkTheme
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setDarkTheme(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.saveDarkTheme(enabled) }
     }
 }
