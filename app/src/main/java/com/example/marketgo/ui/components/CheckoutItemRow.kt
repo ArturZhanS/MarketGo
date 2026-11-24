@@ -46,18 +46,12 @@ fun CheckoutItemRow(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = item.product.emoji,
-                    fontSize = 24.sp
-                )
-            }
+            ProductImage(
+                imageUrl = item.product.imageUrl,
+                emoji = item.product.emoji,
+                modifier = Modifier.size(48.dp),
+                emojiSize = 24.sp
+            )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
