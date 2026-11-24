@@ -1,8 +1,8 @@
 package com.example.marketgo.viewmodel
 
-import ProductsUiState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.marketgo.data1.remote.repository.BasketRepository
 import com.example.marketgo.data1.remote.repository.ProductsRepository
 import com.example.marketgo.model.BasketItem
 import com.example.marketgo.model.Category
@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -23,7 +24,8 @@ import retrofit2.HttpException
 import java.io.IOException
 
 class MarketViewModel(
-    private val productsRepository: ProductsRepository
+    private val productsRepository: ProductsRepository,
+    private val basketRepository: BasketRepository
 ) : ViewModel() {
 
     private val _productsUiState = MutableStateFlow<ProductsUiState>(ProductsUiState.Loading)
@@ -89,59 +91,44 @@ class MarketViewModel(
         }
     }
 
-    private val _basket = MutableStateFlow<List<BasketItem>>(emptyList())
-    val basket: StateFlow<List<BasketItem>> = _basket.asStateFlow()
+    val basket: StateFlow<List<BasketItem>> = basketRepository.getBasketStream()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
-    val totalPrice: StateFlow<Int> = _basket
+    val totalPrice: StateFlow<Int> = basket
         .map { items -> items.sumOf { it.totalPrice } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 0)
 
-    val totalCount: StateFlow<Int> = _basket
+    val totalCount: StateFlow<Int> = basket
         .map { items -> items.sumOf { it.quantity } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 0)
 
     fun addToBasket(product: Product) {
-        _basket.update { items ->
-            val existing = items.find { it.product.id == product.id }
-            if (existing == null) {
-                items + BasketItem(product, 1)
-            } else {
-                items.map {
-                    if (it.product.id == product.id) it.copy(quantity = it.quantity + 1) else it
-                }
-            }
-        }
+        viewModelScope.launch { basketRepository.addProduct(product) }
     }
 
     fun decreaseQuantity(productId: Int) {
-        _basket.update { items ->
-            items.mapNotNull { item ->
-                when {
-                    item.product.id != productId -> item
-                    item.quantity > 1 -> item.copy(quantity = item.quantity - 1)
-                    else -> null
-                }
-            }
-        }
+        viewModelScope.launch { basketRepository.decreaseQuantity(productId) }
     }
 
     fun removeFromBasket(productId: Int) {
-        _basket.update { items -> items.filter { it.product.id != productId } }
+        viewModelScope.launch { basketRepository.removeProduct(productId) }
     }
 
     private val _orders = MutableStateFlow<List<Order>>(emptyList())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
 
     fun completePurchase() {
-        val currentItems = _basket.value
-        if (currentItems.isEmpty()) return
+        viewModelScope.launch {
+            val currentItems = basketRepository.getBasketStream().first()
+            if (currentItems.isEmpty()) return@launch
 
-        val order = Order(
-            id = _orders.value.size + 1,
-            items = currentItems,
-            createdAt = System.currentTimeMillis()
-        )
-        _orders.update { it + order }
-        _basket.value = emptyList()
+            val order = Order(
+                id = _orders.value.size + 1,
+                items = currentItems,
+                createdAt = System.currentTimeMillis()
+            )
+            _orders.update { it + order }
+            basketRepository.clearBasket()
+        }
     }
 }

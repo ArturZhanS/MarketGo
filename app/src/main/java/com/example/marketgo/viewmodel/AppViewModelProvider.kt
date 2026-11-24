@@ -10,7 +10,8 @@ object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
             MarketViewModel(
-                productsRepository = marketApplication().container.productsRepository
+                productsRepository = marketApplication().container.productsRepository,
+                basketRepository = marketApplication().container.basketRepository
             )
         }
     }
