@@ -23,10 +23,11 @@ import com.example.marketgo.ui.screens.ProfileScreen
 import com.example.marketgo.ui.screens.PurchaseHistoryScreen
 import com.example.marketgo.ui.screens.WelcomeScreen
 import com.example.marketgo.viewmodel.MarketViewModel
+import com.example.marketgo.viewmodel.AppViewModelProvider
 
 @Composable
 fun AppNavigation(
-    viewModel: MarketViewModel = viewModel()
+    viewModel: MarketViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()

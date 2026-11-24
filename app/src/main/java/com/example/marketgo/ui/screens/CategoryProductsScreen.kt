@@ -34,7 +34,8 @@ fun CategoryProductsScreen(
     onBackClick: () -> Unit
 ) {
     val category = remember(categoryId) { viewModel.getCategory(categoryId) }
-    val products = remember(categoryId) { viewModel.getProductsByCategory(categoryId) }
+    val allProducts by viewModel.products.collectAsState()
+    val products = allProducts.filter { it.categoryId == categoryId }
     val favoriteIds by viewModel.favoriteIds.collectAsState()
 
     Column(
