@@ -3,7 +3,10 @@ package com.example.marketgo.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.marketgo.data1.remote.repository.BasketRepository
+import com.example.marketgo.data1.remote.repository.FavoritesRepository
+import com.example.marketgo.data1.remote.repository.OrdersRepository
 import com.example.marketgo.data1.remote.repository.ProductsRepository
+import com.example.marketgo.data1.remote.repository.UserPreferencesRepository
 import com.example.marketgo.model.BasketItem
 import com.example.marketgo.model.Category
 import com.example.marketgo.model.Order
@@ -17,17 +20,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
-import com.example.marketgo.data1.remote.repository.UserPreferencesRepository
 
 class MarketViewModel(
     private val productsRepository: ProductsRepository,
     private val basketRepository: BasketRepository,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val favoritesRepository: FavoritesRepository,
+    private val ordersRepository: OrdersRepository
 ) : ViewModel() {
 
     private val _productsUiState = MutableStateFlow<ProductsUiState>(ProductsUiState.Loading)
@@ -79,17 +82,22 @@ class MarketViewModel(
         _searchQuery.value = newQuery
     }
 
-    private val _favoriteIds = MutableStateFlow<Set<Int>>(emptySet())
-    val favoriteIds: StateFlow<Set<Int>> = _favoriteIds.asStateFlow()
+    val favoriteProducts: StateFlow<List<Product>> = favoritesRepository.getFavoritesStream()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
-    val favoriteProducts: StateFlow<List<Product>> =
-        combine(products, _favoriteIds) { list, ids ->
-            list.filter { it.id in ids }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+    val favoriteIds: StateFlow<Set<Int>> = favoriteProducts
+        .map { list -> list.map { it.id }.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptySet())
 
     fun toggleFavorite(productId: Int) {
-        _favoriteIds.update { ids ->
-            if (productId in ids) ids - productId else ids + productId
+        viewModelScope.launch {
+            val saved = favoritesRepository.getFavoritesStream().first()
+            if (saved.any { it.id == productId }) {
+                favoritesRepository.removeFavorite(productId)
+            } else {
+                val loaded = (_productsUiState.value as? ProductsUiState.Success)?.products
+                loaded?.find { it.id == productId }?.let { favoritesRepository.addFavorite(it) }
+            }
         }
     }
 
@@ -104,6 +112,10 @@ class MarketViewModel(
         .map { items -> items.sumOf { it.quantity } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), 0)
 
+    val basketQuantities: StateFlow<Map<Int, Int>> = basket
+        .map { items -> items.associate { it.product.id to it.quantity } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyMap())
+
     fun addToBasket(product: Product) {
         viewModelScope.launch { basketRepository.addProduct(product) }
     }
@@ -116,20 +128,15 @@ class MarketViewModel(
         viewModelScope.launch { basketRepository.removeProduct(productId) }
     }
 
-    private val _orders = MutableStateFlow<List<Order>>(emptyList())
-    val orders: StateFlow<List<Order>> = _orders.asStateFlow()
+    val orders: StateFlow<List<Order>> = ordersRepository.getOrdersStream()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
     fun completePurchase() {
         viewModelScope.launch {
-            val currentItems = basketRepository.getBasketStream().first()
-            if (currentItems.isEmpty()) return@launch
+            val items = basketRepository.getBasketStream().first()
+            if (items.isEmpty()) return@launch
 
-            val order = Order(
-                id = _orders.value.size + 1,
-                items = currentItems,
-                createdAt = System.currentTimeMillis()
-            )
-            _orders.update { it + order }
+            ordersRepository.placeOrder(items)
             basketRepository.clearBasket()
         }
     }

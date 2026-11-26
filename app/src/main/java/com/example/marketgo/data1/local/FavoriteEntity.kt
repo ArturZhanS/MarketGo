@@ -1,0 +1,15 @@
+package com.example.marketgo.data1.local
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "favorites")
+data class FavoriteEntity(
+    @PrimaryKey
+    val productId: Int,
+    val name: String,
+    val price: Int,
+    val categoryId: Int,
+    val emoji: String,
+    val imageUrl: String?
+)

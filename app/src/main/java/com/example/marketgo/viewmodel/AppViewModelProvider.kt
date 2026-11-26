@@ -9,10 +9,13 @@ import com.example.marketgo.MarketApplication
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
+            val container = marketApplication().container
             MarketViewModel(
                 productsRepository = marketApplication().container.productsRepository,
                 basketRepository = marketApplication().container.basketRepository,
-                userPreferencesRepository = marketApplication().container.userPreferencesRepository
+                userPreferencesRepository = marketApplication().container.userPreferencesRepository,
+                favoritesRepository = container.favoritesRepository,
+                ordersRepository = container.ordersRepository
             )
         }
     }
