@@ -32,15 +32,16 @@ import com.example.marketgo.ui.theme.MarketGoTheme
 import com.example.marketgo.viewmodel.MarketViewModel
 
 @Composable
-fun FavoritesScreen(
-    viewModel: MarketViewModel
-) {
+fun FavoritesScreen(viewModel: MarketViewModel) {
     val products by viewModel.favoriteProducts.collectAsState()
+    val quantities by viewModel.basketQuantities.collectAsState()
 
     FavoritesScreenContent(
         products = products,
+        quantities = quantities,
         onFavoriteClick = viewModel::toggleFavorite,
-        onAddToBasketClick = viewModel::addToBasket
+        onAddToBasketClick = viewModel::addToBasket,
+        onDecreaseClick = viewModel::decreaseQuantity
     )
 }
 
@@ -48,7 +49,9 @@ fun FavoritesScreen(
 fun FavoritesScreenContent(
     products: List<Product>,
     onFavoriteClick: (Int) -> Unit,
-    onAddToBasketClick: (Product) -> Unit
+    onAddToBasketClick: (Product) -> Unit,
+    quantities: Map<Int, Int> = emptyMap(),
+    onDecreaseClick: (Int) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -78,7 +81,9 @@ fun FavoritesScreenContent(
                         product = product,
                         isFavorite = true,
                         onFavoriteClick = { onFavoriteClick(product.id) },
-                        onAddToBasketClick = { onAddToBasketClick(product) }
+                        onAddToBasketClick = { onAddToBasketClick(product) },
+                        quantity = quantities[product.id] ?: 0,
+                        onDecreaseClick = { onDecreaseClick(product.id) }
                     )
                 }
             }
@@ -130,6 +135,7 @@ fun FavoritesScreenPreview() {
                 Product(7, "Cola 1L", 700, 3, "🥤"),
                 Product(13, "Bread", 180, 5, "🍞")
             ),
+            quantities = mapOf(7 to 2),
             onFavoriteClick = {},
             onAddToBasketClick = {}
         )

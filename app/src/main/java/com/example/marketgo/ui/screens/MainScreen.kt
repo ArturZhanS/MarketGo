@@ -45,15 +45,18 @@ fun MainScreen(viewModel: MarketViewModel) {
     val query by viewModel.searchQuery.collectAsState()
     val products by viewModel.filteredProducts.collectAsState()
     val favoriteIds by viewModel.favoriteIds.collectAsState()
+    val quantities by viewModel.basketQuantities.collectAsState()
 
     MainScreenContent(
         uiState = uiState,
         query = query,
         products = products,
         favoriteIds = favoriteIds,
+        quantities = quantities,
         onQueryChange = viewModel::onSearchQueryChange,
         onFavoriteClick = viewModel::toggleFavorite,
         onAddToBasketClick = viewModel::addToBasket,
+        onDecreaseClick = viewModel::decreaseQuantity,
         onRetryClick = viewModel::retry
     )
 }
@@ -67,7 +70,9 @@ fun MainScreenContent(
     onQueryChange: (String) -> Unit,
     onFavoriteClick: (Int) -> Unit,
     onAddToBasketClick: (Product) -> Unit,
-    onRetryClick: () -> Unit
+    onRetryClick: () -> Unit,
+    quantities: Map<Int, Int> = emptyMap(),
+    onDecreaseClick: (Int) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -82,10 +87,7 @@ fun MainScreenContent(
             color = MaterialTheme.colorScheme.primary
         )
         Spacer(modifier = Modifier.height(12.dp))
-        MarketSearchBar(
-            query = query,
-            onQueryChange = onQueryChange
-        )
+        MarketSearchBar(query = query, onQueryChange = onQueryChange)
         Spacer(modifier = Modifier.height(16.dp))
 
         when (uiState) {
@@ -126,7 +128,9 @@ fun MainScreenContent(
                                 product = product,
                                 isFavorite = product.id in favoriteIds,
                                 onFavoriteClick = { onFavoriteClick(product.id) },
-                                onAddToBasketClick = { onAddToBasketClick(product) }
+                                onAddToBasketClick = { onAddToBasketClick(product) },
+                                quantity = quantities[product.id] ?: 0,
+                                onDecreaseClick = { onDecreaseClick(product.id) }
                             )
                         }
                     }
@@ -212,6 +216,7 @@ fun MainSuccessPreview() {
             query = "",
             products = TemporaryData.products.take(8),
             favoriteIds = setOf(1, 4),
+            quantities = mapOf(1 to 2, 3 to 1),
             onQueryChange = {},
             onFavoriteClick = {},
             onAddToBasketClick = {},

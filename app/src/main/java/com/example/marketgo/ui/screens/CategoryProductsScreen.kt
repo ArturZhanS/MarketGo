@@ -1,14 +1,14 @@
 package com.example.marketgo.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,18 +39,15 @@ fun CategoryProductsScreen(
     val allProducts by viewModel.products.collectAsState()
     val products = allProducts.filter { it.categoryId == categoryId }
     val favoriteIds by viewModel.favoriteIds.collectAsState()
+    val quantities by viewModel.basketQuantities.collectAsState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                color = MaterialTheme.colorScheme.background
-            )
+            .background(MaterialTheme.colorScheme.background)
     ) {
         TopAppBar(
-            title = {
-                Text("${category?.emoji ?: ""} ${category?.name ?: "Category"}")
-            },
+            title = { Text("${category?.emoji ?: ""} ${category?.name ?: "Category"}") },
             navigationIcon = {
                 IconButton(onClick = onBackClick) {
                     Icon(
@@ -66,6 +63,7 @@ fun CategoryProductsScreen(
                 navigationIconContentColor = MaterialTheme.colorScheme.primary
             )
         )
+
         if (products.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -86,7 +84,9 @@ fun CategoryProductsScreen(
                         product = product,
                         isFavorite = product.id in favoriteIds,
                         onFavoriteClick = { viewModel.toggleFavorite(product.id) },
-                        onAddToBasketClick = { viewModel.addToBasket(product) }
+                        onAddToBasketClick = { viewModel.addToBasket(product) },
+                        quantity = quantities[product.id] ?: 0,
+                        onDecreaseClick = { viewModel.decreaseQuantity(product.id) }
                     )
                 }
             }
