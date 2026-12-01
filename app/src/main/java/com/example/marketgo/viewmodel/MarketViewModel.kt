@@ -147,4 +147,11 @@ class MarketViewModel(
     fun setDarkTheme(enabled: Boolean) {
         viewModelScope.launch { userPreferencesRepository.saveDarkTheme(enabled) }
     }
+
+    val notificationsEnabled: StateFlow<Boolean> = userPreferencesRepository.notificationsEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.saveNotificationsEnabled(enabled) }
+    }
 }

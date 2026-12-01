@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +38,14 @@ fun ProfileScreen(
 ) {
     val orders by viewModel.orders.collectAsState()
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+    val notificationsEnabled by viewModel.notificationsEnabled.collectAsState()
 
     ProfileScreenContent(
         ordersCount = orders.size,
         isDarkTheme = isDarkTheme,
+        notificationsEnabled = notificationsEnabled,
         onDarkThemeChange = viewModel::setDarkTheme,
+        onNotificationsChange = viewModel::setNotificationsEnabled,
         onHistoryClick = onHistoryClick
     )
 }
@@ -50,7 +54,9 @@ fun ProfileScreen(
 fun ProfileScreenContent(
     ordersCount: Int,
     isDarkTheme: Boolean,
+    notificationsEnabled: Boolean,
     onDarkThemeChange: (Boolean) -> Unit,
+    onNotificationsChange: (Boolean) -> Unit,
     onHistoryClick: () -> Unit
 ) {
     Column(
@@ -91,14 +97,24 @@ fun ProfileScreenContent(
                 style = MaterialTheme.typography.titleLarge
             )
         }
-
         Spacer(modifier = Modifier.height(32.dp))
-
         ProfileMenuItem(
             icon = Icons.Filled.History,
             title = "Purchase history",
             subtitle = if (ordersCount == 1) "1 purchase" else "$ordersCount purchases",
             onClick = onHistoryClick
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        SettingSwitchItem(
+            icon = Icons.Filled.Notifications,
+            title = "Notifications",
+            subtitle = if (notificationsEnabled) {
+                "Reminder if you leave items in the basket"
+            } else {
+                "Reminders are turned off"
+            },
+            checked = notificationsEnabled,
+            onCheckedChange = onNotificationsChange
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -122,8 +138,10 @@ fun ProfileScreenPreview() {
     MarketGoTheme {
         ProfileScreenContent(
             ordersCount = 2,
-            isDarkTheme = true,
+            isDarkTheme = false,
+            notificationsEnabled = true,
             onDarkThemeChange = {},
+            onNotificationsChange = {},
             onHistoryClick = {}
         )
     }
