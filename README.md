@@ -28,7 +28,7 @@ items in the basket.
   </tr>
   <tr>
     <td align="center"><img src="screenshots/notification_permission.png" width="200"><br>Basket reminder (WorkManager)</td>
-    <td align="center"><img src="screenshots/bar.png" width="200"><br>Basket reminder System Bar</td>
+    <td align="center"><img src="screenshots/notification_bar.pngbar.png" width="200"><br>Basket reminder System Bar</td>
   </tr>
 </table>
 
