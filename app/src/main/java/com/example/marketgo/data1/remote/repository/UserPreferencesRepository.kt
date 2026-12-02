@@ -17,6 +17,7 @@ class UserPreferencesRepository(
     private companion object {
         val IS_DARK_THEME = booleanPreferencesKey("is_dark_theme")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+        val HAS_SEEN_WELCOME = booleanPreferencesKey("has_seen_welcome")
     }
 
     private val preferences: Flow<Preferences> = dataStore.data
@@ -26,6 +27,7 @@ class UserPreferencesRepository(
 
     val isDarkTheme: Flow<Boolean> = preferences.map { it[IS_DARK_THEME] ?: false }
     val notificationsEnabled: Flow<Boolean> = preferences.map { it[NOTIFICATIONS_ENABLED] ?: true }
+    val hasSeenWelcome: Flow<Boolean> = preferences.map { it[HAS_SEEN_WELCOME] ?: false }
 
     suspend fun saveDarkTheme(isDarkTheme: Boolean) {
         dataStore.edit { it[IS_DARK_THEME] = isDarkTheme }
@@ -33,5 +35,9 @@ class UserPreferencesRepository(
 
     suspend fun saveNotificationsEnabled(enabled: Boolean) {
         dataStore.edit { it[NOTIFICATIONS_ENABLED] = enabled }
+    }
+
+    suspend fun saveHasSeenWelcome() {
+        dataStore.edit { it[HAS_SEEN_WELCOME] = true }
     }
 }

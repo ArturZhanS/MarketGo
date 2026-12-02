@@ -173,4 +173,11 @@ class MarketViewModel(
     fun setNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch { userPreferencesRepository.saveNotificationsEnabled(enabled) }
     }
+
+    val hasSeenWelcome: StateFlow<Boolean?> = userPreferencesRepository.hasSeenWelcome
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun markWelcomeSeen() {
+        viewModelScope.launch { userPreferencesRepository.saveHasSeenWelcome() }
+    }
 }
