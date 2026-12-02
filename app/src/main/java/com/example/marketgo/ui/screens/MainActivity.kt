@@ -6,13 +6,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.marketgo.navigation.AppNavigation
+import com.example.marketgo.ui.components.NotificationPermissionEffect
 import com.example.marketgo.ui.theme.MarketGoTheme
 import com.example.marketgo.viewmodel.AppViewModelProvider
 import com.example.marketgo.viewmodel.MarketViewModel
@@ -23,6 +22,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: MarketViewModel = viewModel(factory = AppViewModelProvider.Factory)
             val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+            val notificationsEnabled by viewModel.notificationsEnabled.collectAsState()
+            val basket by viewModel.basket.collectAsState()
+
+            NotificationPermissionEffect(shouldAsk = notificationsEnabled && basket.isNotEmpty())
+
             DisposableEffect(isDarkTheme) {
                 val barStyle = if (isDarkTheme) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
@@ -37,16 +41,5 @@ class MainActivity : ComponentActivity() {
                 AppNavigation(viewModel = viewModel)
             }
         }
-    }
-}
-
-@Preview(
-    showBackground = true,
-    showSystemUi = true
-)
-@Composable
-fun GreetingPreview() {
-    MarketGoTheme {
-        AppNavigation()
     }
 }
