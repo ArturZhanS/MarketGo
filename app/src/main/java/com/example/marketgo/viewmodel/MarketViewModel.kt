@@ -12,6 +12,7 @@ import com.example.marketgo.model.Category
 import com.example.marketgo.model.Order
 import com.example.marketgo.model.Product
 import com.example.marketgo.model.TemporaryData
+import com.example.marketgo.work.BasketReminderScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +31,8 @@ class MarketViewModel(
     private val basketRepository: BasketRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val favoritesRepository: FavoritesRepository,
-    private val ordersRepository: OrdersRepository
+    private val ordersRepository: OrdersRepository,
+    private val reminderScheduler: BasketReminderScheduler
 ) : ViewModel() {
 
     private val _productsUiState = MutableStateFlow<ProductsUiState>(ProductsUiState.Loading)
@@ -42,6 +44,7 @@ class MarketViewModel(
 
     init {
         loadProducts()
+        observeBasketForReminder()
     }
 
     fun loadProducts() {
@@ -62,6 +65,22 @@ class MarketViewModel(
 
     fun retry() {
         loadProducts()
+    }
+
+    private fun observeBasketForReminder() {
+        viewModelScope.launch {
+            combine(
+                basketRepository.getBasketStream(),
+                userPreferencesRepository.notificationsEnabled
+            ) { items, enabled -> items.isNotEmpty() && enabled }
+                .collect { shouldRemind ->
+                    if (shouldRemind) {
+                        reminderScheduler.scheduleReminder()
+                    } else {
+                        reminderScheduler.cancelReminder()
+                    }
+                }
+        }
     }
 
     val categories: List<Category> = TemporaryData.categories

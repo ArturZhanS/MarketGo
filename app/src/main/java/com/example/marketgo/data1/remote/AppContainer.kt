@@ -15,6 +15,7 @@ import com.example.marketgo.data1.remote.repository.OfflineOrdersRepository
 import com.example.marketgo.data1.remote.repository.OrdersRepository
 import com.example.marketgo.data1.remote.repository.ProductsRepository
 import com.example.marketgo.data1.remote.repository.UserPreferencesRepository
+import com.example.marketgo.work.BasketReminderScheduler
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -24,6 +25,7 @@ interface AppContainer {
     val userPreferencesRepository: UserPreferencesRepository
     val favoritesRepository: FavoritesRepository
     val ordersRepository: OrdersRepository
+    val basketReminderScheduler: BasketReminderScheduler
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -48,5 +50,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val ordersRepository: OrdersRepository by lazy {
         OfflineOrdersRepository(database.orderDao())
+    }
+
+    override val basketReminderScheduler: BasketReminderScheduler by lazy {
+        BasketReminderScheduler(context)
     }
 }

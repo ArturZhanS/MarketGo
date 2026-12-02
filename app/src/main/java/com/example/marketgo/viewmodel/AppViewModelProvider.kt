@@ -15,7 +15,8 @@ object AppViewModelProvider {
                 basketRepository = marketApplication().container.basketRepository,
                 userPreferencesRepository = marketApplication().container.userPreferencesRepository,
                 favoritesRepository = container.favoritesRepository,
-                ordersRepository = container.ordersRepository
+                ordersRepository = container.ordersRepository,
+                reminderScheduler = container.basketReminderScheduler
             )
         }
     }
